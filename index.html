@@ -1,0 +1,215 @@
+<!DOCTYPE html>
+<html lang="sr-Latn-ME">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>NeuroPokret · mjerenje pokreta kamerom</title>
+  <meta name="description" content="NeuroPokret: test kucanja prstima i mjerenje uglova ruke preko obične kamere, direktno u pregledaču. Video se ne šalje i ne čuva.">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%230b6e69'/%3E%3Cpath d='M7 20l5-9 4 7 3-5 6 7' stroke='white' stroke-width='2.6' fill='none' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+<header class="topbar">
+  <div class="brand">
+    <svg viewBox="0 0 32 32" width="30" height="30" aria-hidden="true"><rect width="32" height="32" rx="8" fill="#0b6e69"/><path d="M7 20l5-9 4 7 3-5 6 7" stroke="#fff" stroke-width="2.6" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>
+    <span>NeuroPokret</span>
+  </div>
+  <nav class="tabs" role="tablist">
+    <button data-view="home" class="active">1 · Početna</button>
+    <button data-view="measure">2 · Mjerenje</button>
+    <button data-view="results">3 · Rezultati</button>
+  </nav>
+</header>
+
+<div class="disclaimer" role="note">
+  <strong>NeuroPokret nije medicinski uređaj i ne postavlja dijagnozu.</strong>
+  Namjena je edukacija i praćenje trenda. Video se obrađuje samo na ovom uređaju, ne šalje se na server i ne čuva se.
+</div>
+
+<main>
+  <!-- ===================== 1. POČETNI EKRAN ===================== -->
+  <section id="view-home" class="view active">
+    <div class="intro">
+      <div>
+        <h1>Objektivno mjerenje pokreta običnom kamerom</h1>
+        <p class="lead">Kamera daje sliku, MediaPipe pronalazi skelet ruke ili tijela, a aplikacija iz tačaka računa broj kucanja, ritam i uglove u stepenima. Na kraju dobijate izvještaj za ljekara ili fizioterapeuta.</p>
+      </div>
+      <div class="card person">
+        <label for="subject">Šifra osobe <small>(npr. V01, bez imena)</small></label>
+        <input id="subject" maxlength="12" autocomplete="off" placeholder="V01">
+        <label class="switch"><input type="checkbox" id="demoMode"> <span>Demo režim (bez kamere, snimljeni nizovi tačaka)</span></label>
+      </div>
+    </div>
+
+    <h2>Izaberite test</h2>
+    <div class="tests">
+      <button class="test-card" data-test="tapping">
+        <svg viewBox="0 0 120 80" aria-hidden="true"><path d="M44 72V40c0-6 8-6 8 0v-8c0-6 8-6 8 0v4c0-6 8-6 8 0v6c0-5 8-5 8 0v18c0 8-6 12-14 12H54c-6 0-10-4-10-8z" fill="#cfe9e6" stroke="#0b6e69" stroke-width="2"/><path d="M52 32L40 16M40 40l-16-8" stroke="#0b6e69" stroke-width="3" stroke-linecap="round"/><circle cx="40" cy="16" r="4" fill="#ffb703"/><circle cx="24" cy="32" r="4" fill="#ffb703"/><path d="M28 18l6 6" stroke="#d9480f" stroke-width="2" stroke-dasharray="3 3"/></svg>
+        <span class="tag">Modul A</span>
+        <h3>Kucanje prstima</h3>
+        <p>10 s što brže i što šire kucate palcem o kažiprst. Mjeri broj kucanja, amplitudu, ritam, opadanje i zastoje.</p>
+      </button>
+      <button class="test-card" data-test="shoulder">
+        <svg viewBox="0 0 120 80" aria-hidden="true"><circle cx="60" cy="14" r="7" fill="#cfe9e6" stroke="#0b6e69" stroke-width="2"/><path d="M60 22v28M60 50l-8 24M60 50l8 24M60 28l-14 16" stroke="#0b6e69" stroke-width="3" stroke-linecap="round"/><path d="M60 28l26-8" stroke="#ffb703" stroke-width="4" stroke-linecap="round"/><path d="M70 40a14 14 0 0 0 8-14" stroke="#d9480f" stroke-width="2" fill="none" stroke-dasharray="3 3"/></svg>
+        <span class="tag">Modul B</span>
+        <h3>Podizanje ruke u stranu</h3>
+        <p>Abdukcija ramena: ugao između trupa i nadlaktice (tačke 23, 11, 13), broj ponavljanja i raspon.</p>
+      </button>
+      <button class="test-card" data-test="elbow">
+        <svg viewBox="0 0 120 80" aria-hidden="true"><circle cx="54" cy="14" r="7" fill="#cfe9e6" stroke="#0b6e69" stroke-width="2"/><path d="M54 22v28M54 50l-8 24M54 50l8 24M54 28l-12 18" stroke="#0b6e69" stroke-width="3" stroke-linecap="round"/><path d="M54 28l8 22 16-18" fill="none" stroke="#ffb703" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/><path d="M66 42a8 8 0 0 0 6-6" stroke="#d9480f" stroke-width="2" fill="none" stroke-dasharray="3 3"/></svg>
+        <span class="tag">Modul B</span>
+        <h3>Savijanje lakta</h3>
+        <p>Fleksija lakta: ugao u laktu iz tačaka 11, 13, 15 (0° ispruženo), ponavljanja i kvalitet pokreta.</p>
+      </button>
+    </div>
+
+    <div id="setup" class="card setup hidden">
+      <div class="setup-grid">
+        <div>
+          <h3 id="setupTitle">Uputstvo</h3>
+          <ol id="instructions" class="instructions"></ol>
+        </div>
+        <div class="settings">
+          <h3>Podešavanja</h3>
+          <div id="settingsFields"></div>
+          <button id="goMeasure" class="btn primary big">Na mjerenje →</button>
+        </div>
+      </div>
+    </div>
+
+    <details class="card about">
+      <summary>Kako radi i šta se čuva</summary>
+      <ul>
+        <li><b>Kadrovi kamere</b> (getUserMedia, ~15–30 u sekundi) obrađuju se u memoriji i odmah odbacuju. Ništa se ne snima.</li>
+        <li><b>Tačke</b>: MediaPipe Hands daje 21 tačku ruke, Pose 33 tačke tijela (funkcija <code>detectForVideo</code>), svaka sa x, y, z i vremenom.</li>
+        <li><b>Metrike</b> (brojevi i nizovi amplitude ili ugla) čuvaju se samo u ovom pregledaču (IndexedDB), pod šifrom, bez imena. Možete ih obrisati jednim klikom na ekranu Rezultati.</li>
+        <li>Modeli i biblioteka MediaPipe preuzimaju se sa CDN-a pri prvom pokretanju kamere; slika nikad ne napušta uređaj.</li>
+      </ul>
+    </details>
+  </section>
+
+  <!-- ===================== 2. EKRAN MJERENJA ===================== -->
+  <section id="view-measure" class="view">
+    <div class="measure-head">
+      <div>
+        <h2 id="mTitle">Mjerenje</h2>
+        <p id="mSub" class="muted"></p>
+      </div>
+      <div class="controls" id="controls">
+        <select id="demoSeq" class="hidden" aria-label="Demo niz"></select>
+        <button id="btnCamera" class="btn">Uključi kameru</button>
+        <button id="btnFlip" class="btn ghost hidden" title="Prednja / zadnja kamera">⟲ Kamera</button>
+        <button id="btnCalib" class="btn hidden">Kalibracija (3 s)</button>
+        <button id="btnStart" class="btn primary">Počni test</button>
+        <button id="btnStop" class="btn danger hidden">Završi</button>
+        <button id="btnSnap" class="btn ghost hidden" title="Zapamti trenutni ugao radi poređenja sa fotografijom">📐 Zabilježi ugao</button>
+      </div>
+    </div>
+
+    <div class="measure-grid">
+      <div class="stage-wrap">
+        <div class="stage" id="stage">
+          <video id="video" playsinline muted></video>
+          <canvas id="overlay" width="640" height="480"></canvas>
+        </div>
+        <div class="stage-hud">
+          <span id="hudMode" class="pill">Kamera isključena</span>
+          <span id="hudFps" class="pill">— FPS</span>
+          <span id="hudDetect" class="pill">—</span>
+        </div>
+        <div id="bigMsg" class="big-msg hidden"></div>
+        <p id="hint" class="hint"></p>
+      </div>
+
+      <div class="live">
+        <div id="liveStats" class="stats"></div>
+        <div class="chart-box">
+          <div class="chart-title" id="liveChartTitle">Grafikon uživo</div>
+          <canvas id="liveChart" class="chart"></canvas>
+        </div>
+        <div id="repList" class="rep-list"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===================== 3. EKRAN REZULTATA ===================== -->
+  <section id="view-results" class="view">
+    <div class="results-head">
+      <h2>Rezultati</h2>
+      <div class="controls">
+        <select id="resultSelect" aria-label="Izaberi mjerenje"></select>
+        <button id="btnPdf" class="btn primary">PDF izvještaj</button>
+      </div>
+    </div>
+    <div id="resultEmpty" class="card empty hidden">Još nema mjerenja. Izaberite test na početnom ekranu (ili uključite demo režim).</div>
+    <div id="resultCard" class="card result hidden">
+      <div class="result-top">
+        <div>
+          <div id="rMeta" class="muted"></div>
+          <h3 id="rTitle"></h3>
+        </div>
+        <button id="btnDeleteOne" class="btn ghost small">Obriši ovo mjerenje</button>
+      </div>
+      <div id="rStats" class="stats"></div>
+      <div class="chart-box"><div class="chart-title" id="rChartTitle"></div><canvas id="rChart" class="chart tall"></canvas></div>
+      <div id="rCompare" class="compare"></div>
+      <div id="rWarnings" class="warnings"></div>
+    </div>
+
+    <div class="card">
+      <div class="section-head">
+        <h3>Istorija i napredak po danima</h3>
+        <div class="controls">
+          <select id="hCode" aria-label="Šifra"></select>
+          <select id="hType" aria-label="Test">
+            <option value="tapping">Kucanje prstima</option>
+            <option value="shoulder">Podizanje ruke u stranu</option>
+            <option value="elbow">Savijanje lakta</option>
+          </select>
+        </div>
+      </div>
+      <canvas id="hChart" class="chart"></canvas>
+      <div class="table-wrap"><table id="hTable" class="table"></table></div>
+    </div>
+
+    <div class="card">
+      <h3>Provjera tačnosti</h3>
+      <p class="muted">Upišite ručno prebrojana kucanja (prije nego pogledate broj iz aplikacije) i uglove izmjerene na fotografiji. Fotografiju obrišite čim upišete vrijednost: ovdje se čuvaju samo brojevi.</p>
+      <div class="val-grid">
+        <div>
+          <h4>Kucanje: aplikacija naspram ručnog brojanja</h4>
+          <div class="table-wrap"><table id="vTap" class="table"></table></div>
+          <div id="vTapSum" class="sum"></div>
+        </div>
+        <div>
+          <h4>Uglovi: aplikacija naspram fotografije</h4>
+          <div class="table-wrap"><table id="vAng" class="table"></table></div>
+          <div id="vAngSum" class="sum"></div>
+        </div>
+      </div>
+      <h4>Ponovljivost (posljednja 3 mjerenja iste osobe i testa)</h4>
+      <div id="vRep" class="sum"></div>
+    </div>
+
+    <div class="card danger-zone">
+      <h3>Podaci i privatnost</h3>
+      <p>Svi podaci su samo u ovom pregledaču. Izvoz daje CSV tabelu za analizu (npr. za tabelu tačnosti u radu).</p>
+      <div class="controls">
+        <button id="btnCsv" class="btn">Izvezi CSV</button>
+        <button id="btnWipe" class="btn danger">Obriši sve podatke</button>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer class="footer">
+  NeuroPokret · Savremene tehnologije · Univerzitet Donja Gorica · Sara Minić i Jelena Zarubica ·
+  edukativni prototip, bez dijagnoze · otvoren kod
+</footer>
+
+<div id="report" class="report" aria-hidden="true"></div>
+<div id="toast" class="toast"></div>
+
+<script type="module" src="js/app.js"></script>
+</body>
+</html>
